@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Universo Dios 💖</title>
+<style>
+body { margin:0; overflow:hidden; background:black; font-family:Arial;}
+#msg {
+ position:absolute; top:10%; width:100%; text-align:center;
+ color:#ffd1dc; font-size:28px;
+}
+</style>
+</head>
+<body>
+
+<div id="msg">Eres mi universo 💖</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+let scene = new THREE.Scene();
+let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+let renderer = new THREE.WebGLRenderer({antialias:true});
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// estrellas
+let starsGeo = new THREE.BufferGeometry();
+let starsCount = 8000;
+let pos = new Float32Array(starsCount * 3);
+
+for(let i=0;i<starsCount*3;i++){
+ pos[i]=(Math.random()-0.5)*150;
+}
+
+starsGeo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+let starsMat = new THREE.PointsMaterial({size:0.05});
+let stars = new THREE.Points(starsGeo, starsMat);
+scene.add(stars);
+
+// centro
+let center = new THREE.Mesh(
+ new THREE.SphereGeometry(1.5,32,32),
+ new THREE.MeshBasicMaterial({color:0xff69b4})
+);
+scene.add(center);
+
+// anillo
+let ring = new THREE.Mesh(
+ new THREE.RingGeometry(2,3.5,64),
+ new THREE.MeshBasicMaterial({color:0xff1493, side:THREE.DoubleSide})
+);
+ring.rotation.x = Math.PI/2;
+scene.add(ring);
+
+// planetas
+for(let i=0;i<20;i++){
+ let planet = new THREE.Mesh(
+  new THREE.SphereGeometry(Math.random()*0.5+0.2,16,16),
+  new THREE.MeshBasicMaterial({color:Math.random()*0xffffff})
+ );
+ planet.position.set(
+  (Math.random()-0.5)*40,
+  (Math.random()-0.5)*40,
+  (Math.random()-0.5)*40
+ );
+ scene.add(planet);
+}
+
+// "peluches" (cubos suaves)
+for(let i=0;i<15;i++){
+ let cube = new THREE.Mesh(
+  new THREE.BoxGeometry(0.5,0.5,0.5),
+  new THREE.MeshBasicMaterial({color:0xffc0cb})
+ );
+ cube.position.set(
+  (Math.random()-0.5)*30,
+  (Math.random()-0.5)*30,
+  (Math.random()-0.5)*30
+ );
+ scene.add(cube);
+}
+
+// textos
+let frases = [
+"Eres mi vida 💖",
+"Contigo todo es mejor ✨",
+"Eres mi felicidad 🌸",
+"Te amo infinito 💘",
+"Eres mi todo 💫",
+"Siempre tú 💕",
+"Mi lugar favorito eres tú 💖"
+];
+
+let loader = new THREE.FontLoader();
+loader.load('https://threejs.org/examples/fonts/helvetiker_regular.typeface.json', function(font){
+ frases.forEach(f=>{
+   let mesh = new THREE.Mesh(
+     new THREE.TextGeometry(f,{font:font,size:0.3,height:0.02}),
+     new THREE.MeshBasicMaterial({color:0xffc0cb})
+   );
+   mesh.position.set(
+     (Math.random()-0.5)*30,
+     (Math.random()-0.5)*30,
+     (Math.random()-0.5)*30
+   );
+   scene.add(mesh);
+ });
+});
+
+// drag
+let dragging=false, prev={x:0,y:0};
+
+document.addEventListener("mousedown",e=>{
+ dragging=true;
+ prev.x=e.clientX;
+ prev.y=e.clientY;
+});
+document.addEventListener("mouseup",()=>dragging=false);
+
+document.addEventListener("mousemove",e=>{
+ if(dragging){
+   let dx=(e.clientX-prev.x)*0.005;
+   let dy=(e.clientY-prev.y)*0.005;
+   scene.rotation.y+=dx;
+   scene.rotation.x+=dy;
+   prev.x=e.clientX;
+   prev.y=e.clientY;
+ }
+});
+
+// zoom con rueda
+document.addEventListener("wheel", e=>{
+ camera.position.z += e.deltaY * 0.01;
+ if(camera.position.z < 2) camera.position.z = 2;
+ if(camera.position.z > 50) camera.position.z = 50;
+});
+
+camera.position.z=8;
+
+function animate(){
+ requestAnimationFrame(animate);
+ stars.rotation.y+=0.0008;
+ ring.rotation.z+=0.003;
+ renderer.render(scene,camera);
+}
+animate();
+</script>
+
+</body>
+</html>
